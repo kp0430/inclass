@@ -10,23 +10,37 @@ child: MyApp(),
 }
 // Mood Model - The "Brain" of our app
 class MoodModel with ChangeNotifier {
+
 String _currentMood = '😐';
 String get currentMood => _currentMood;
+
 Color _bgcolor = Colors.yellow;
 Color get bgcolor => _bgcolor;
-void setHappy() {
-_currentMood = '😊  ';
+
+ Map<String,int> _moodCounts = {
+  'Happy': 0,
+  'Sad':0,
+  'Excited':0
+};
+
+Map<String, int> get moodCounts => _moodCounts;
+
+void setHappy(  ) {
+_currentMood = '😊';
 _bgcolor = Colors.yellow;
+_moodCounts['Happy'] = _moodCounts['Happy']! + 1;
 notifyListeners();
 }
 void setSad() {
-_currentMood = '😢  ';
+_currentMood = '😢';
 _bgcolor = Colors.blue;
+_moodCounts['Sad'] = _moodCounts['Sad']! + 1;
 notifyListeners();
 }
 void setExcited() {
 _currentMood = '🎉 ';
 _bgcolor = Colors.orange;
+_moodCounts['Excited'] = _moodCounts['Excited']! + 1;
 notifyListeners();
 }
 }
@@ -54,7 +68,7 @@ appBar: AppBar(title: Text('Mood Toggle Challenge')),
 body: Consumer<MoodModel>(
 builder: (context, MoodModel, child) {
   return AnimatedContainer(
-color: MoodModel._bgcolor,
+color: MoodModel.bgcolor,
 duration: Duration(milliseconds: 200),
 child: Column(
 mainAxisAlignment: MainAxisAlignment.center,
@@ -65,6 +79,9 @@ SizedBox(height: 30),
 MoodDisplay(),
 SizedBox(height: 50),
 MoodButtons(),
+SizedBox(height: 30),
+MoodCounter()
+
 ],
 ),
 );
@@ -118,5 +135,26 @@ child: Text('Excited 🎉 '),
 ),
 ],
 );
+}
+}
+
+class MoodCounter extends StatelessWidget {
+  const MoodCounter({super.key});
+
+  @override
+Widget build(BuildContext context) {
+  return Consumer<MoodModel> (
+    builder: (context, MoodModel, child) {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          Text("Happy: ${MoodModel.moodCounts['Happy']}"),
+          Text("Sad: ${MoodModel.moodCounts['Sad']} "),
+          Text("Excited: ${MoodModel.moodCounts['Excited']} ")
+
+        ],
+      );
+    }
+    );
 }
 }
